@@ -1024,8 +1024,8 @@
     state.activeCrisis = null;
     elCrisisBanner.classList.remove('active');
     sfxHeavenChord();
-    elEndingOverlay.style.display = 'flex';
-    elEndingOverlay.classList.add('visible');
+    elEndingOverlay.style.display = 'none';
+    elEndingOverlay.classList.remove('visible');
   }
 
   function resetGame() {
@@ -1713,10 +1713,6 @@
       }
       g.putImageData(im,0,0);
       const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
-      if(kind==='helper') { // baseball cap and brim
-        r(19,4,22,3,'#254b40');r(17,7,27,6,'#387c61');r(20,5,17,3,'#68a67b');
-        r(17,12,29,3,'#234d42');r(34,14,13,2,'#356b53');
-      }
       if(kind==='pastor') { // white shirt, tie, lapels
         r(29,36,6,15,'#e5e2d5');r(31,38,2,11,'#963c47');
         r(26,36,3,8,'#75839a');r(35,36,3,8,'#75839a');
@@ -2334,72 +2330,37 @@
 
     if (state.mode === 'ending') {
       const t = state.endingTime;
-      const glow = ctx.createLinearGradient(0, 0, 0, H);
-      glow.addColorStop(0, 'rgba(255, 248, 214, 0.72)');
-      glow.addColorStop(0.55, 'rgba(144, 224, 239, 0.35)');
-      glow.addColorStop(1, 'rgba(255, 214, 102, 0.45)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.save();
-      ctx.fillStyle = 'rgba(255, 250, 205, 0.22)';
-      for (let r = 0; r < 7; r++) {
-        const rx = 140 + r * 165 + Math.sin(t + r) * 14;
-        ctx.beginPath();
-        ctx.moveTo(rx - 26, 0);
-        ctx.lineTo(rx + 26, 0);
-        ctx.lineTo(rx + 95, H);
-        ctx.lineTo(rx - 95, H);
-        ctx.closePath();
-        ctx.fill();
+      // A quiet, wordless embrace. Keep the scene in the same pixel-art scale.
+      const ease = v => { v = Math.max(0, Math.min(1, v)); return v*v*(3-2*v); };
+      const approach = ease((t - 0.5) / 4.2);
+      const embrace = ease((t - 4.7) / 1.1);
+      const px = W/2 + 20, py = H/2 + 65;
+      const jx = px - 115 + 86 * approach, jy = py - 8 + 8 * approach;
+      const light = ctx.createRadialGradient(px-20,py-40,20,px-20,py-40,260);
+      light.addColorStop(0,'rgba(255,235,180,.30)'); light.addColorStop(1,'rgba(255,235,180,0)');
+      ctx.fillStyle=light; ctx.fillRect(0,0,W,H);
+      draw16BitCharacter({x:px,y:py,spriteCol:0,facingX:-1,walkPhase:0});
+      // Jesus: outlined 16-bit sprite, warm brown hair, beard, ivory robe and red sash.
+      ctx.save(); ctx.translate(Math.round(jx),Math.round(jy));
+      const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+      ctx.fillStyle='rgba(42,35,25,.24)';ctx.beginPath();ctx.ellipse(0,5,15,5,0,0,Math.PI*2);ctx.fill();
+      const outline='#483127', hair='#64402b', hi='#94603b', skin='#dca878', lightSkin='#f1c597', robe='#f1e8d1', shade='#b8b6aa';
+      r(-10,-5,8,8,outline);r(3,-5,8,8,outline);r(-9,-3,7,4,'#876044');r(3,-3,7,4,'#876044');
+      r(-12,-35,24,32,outline);r(-10,-34,20,30,robe);r(-10,-8,20,4,shade);r(-8,-29,3,21,'#d4cbb7');
+      r(1,-34,6,26,'#a34d40');r(-2,-29,5,7,'#b95e49');
+      r(-13,-52,26,21,outline);r(-12,-51,24,18,hair);r(-10,-53,20,5,hi);r(-14,-45,4,15,hair);r(10,-45,4,15,hair);
+      r(-8,-47,16,14,skin);r(-6,-47,12,10,lightSkin);r(-6,-42,3,2,outline);r(3,-42,3,2,outline);
+      r(-7,-36,14,5,hair);r(-5,-32,10,3,hi);r(-2,-36,4,1,'#9b6147');
+      // Arms open as he reaches the player.
+      r(-15,-32,5,17,outline);r(-14,-31,5,14,robe);r(-14,-17,5,5,skin);
+      const reach=Math.round(embrace*17);
+      r(10,-32,6+reach,7,outline);r(10,-31,5+reach,5,robe);r(15+reach,-30,5,4,lightSkin);
+      ctx.restore();
+      if (embrace > 0) {
+        ctx.save(); ctx.globalAlpha=embrace;
+        ctx.fillStyle='#e5d9c1';ctx.fillRect(px-20,py-30,18,5);
+        ctx.fillStyle='#e5b485';ctx.fillRect(px-3,py-30,6,5);ctx.restore();
       }
-      ctx.restore();
-
-      const ascent = Math.min(260, t * 52);
-      const jesusY = Math.min(230, 80 + t * 45) - ascent * 0.28;
-
-      ctx.save();
-      ctx.translate(W / 2, jesusY);
-      ctx.strokeStyle = '#ffd166';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(0, -34, 18, 6, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      pxRect(-12, -24, 24, 18, '#f1c29b');
-      pxRect(-14, -26, 28, 8, '#6f4518');
-      pxRect(-14, -6, 28, 34, '#ffffff');
-      pxRect(-18, -4, 6, 22, '#ffffff');
-      pxRect(12, -4, 6, 22, '#ffffff');
-      pxRect(-6, -15, 3, 3, '#1d1e2c');
-      pxRect(3, -15, 3, 3, '#1d1e2c');
-      ctx.font = 'bold 12px Silkscreen, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#fff9db';
-      ctx.fillText('✝ 예수님', 0, -44);
-      ctx.restore();
-
-      const groupY = 470 - ascent;
-      const members = [
-        { x: W / 2 - 120, y: groupY + 12, shirt: '#ffbe0b', label: '나(P1)' },
-        { x: W / 2 - 60, y: groupY + 6, shirt: '#06d6a0', isKid: true, label: '아이들' },
-        { x: W / 2, y: groupY, shirt: '#9d4edd', hijab: '#6a4c93', label: '공방 식구들' },
-        { x: W / 2 + 65, y: groupY + 6, shirt: '#2b2d42', label: '목사님·성도' },
-        { x: W / 2 + 130, y: groupY + 12, shirt: '#3a86ff', label: '미디어팀' }
-      ];
-      members.forEach(m => {
-        draw16BitCharacter({
-          x: m.x,
-          y: m.y,
-          shirt: m.shirt,
-          hijab: m.hijab || null,
-          isKid: Boolean(m.isKid),
-          walkPhase: t * 8
-        });
-        ctx.font = '10px Silkscreen, monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(m.label, m.x, m.y - 34);
-      });
     }
 
     drawOffscreenHints();
