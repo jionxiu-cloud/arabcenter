@@ -599,15 +599,12 @@
     </div>
   </div>
 
-  <!-- DAY 7 HEAVENLY ENDING SCREEN -->
-  <div id="ending-overlay" class="overlay-screen">
-    <div class="heaven-banner">
-      <h2 class="heaven-title">✨ 7일 사역 완료! 주와 함께 천국으로 ✨</h2>
-      <p class="heaven-text">
-        호프스쿨, 호프인더백, 교회, 미디어 스튜디오의 모든 위기를 사랑으로 지켜냈어요.<br />
-        예수님과 함께 모두가 기쁨으로 천국에 올라갑니다!
-      </p>
-      <button id="btn-ending-restart" class="start-btn" type="button" onclick="window.__startArabCenterTycoon && window.__startArabCenterTycoon()">🌟 처음부터 다시 플레이</button>
+  <!-- Scripture ending -->
+  <div id="ending-overlay" class="overlay-screen" style="background:transparent;justify-content:center;padding:0;pointer-events:none">
+    <div id="scripture-ending" style="text-align:center;color:#fff4da;max-width:85%;opacity:0;transition:opacity 2.5s ease;">
+      <p style="font-size:clamp(20px,3vw,38px);line-height:1.7;margin:0 0 18px;word-break:keep-all;">볼지어다 내가 세상 끝날까지<br>너희와 항상 함께 있으리라.</p>
+      <p style="font-size:clamp(13px,1.5vw,20px);color:#e6cf9e;">마태복음 28:20</p>
+      <button id="btn-ending-restart" class="start-btn" type="button" style="pointer-events:auto;opacity:0;transition:opacity 1.5s ease;" onclick="window.__startArabCenterTycoon && window.__startArabCenterTycoon()">처음부터 다시 플레이</button>
     </div>
   </div>
 </div>
@@ -710,6 +707,36 @@
       osc.start(now);
       osc.stop(now + duration);
     } catch (_) {}
+  }
+
+  // Original campus theme. Synthesized locally; no external audio files.
+  let musicStep = 0, musicClock = 0;
+  const musicChords = [[57,60,64],[53,57,60],[55,59,62],[52,56,59],
+                       [57,60,64],[53,57,60],[55,59,62],[52,56,59]];
+  const musicMelody = [76,0,72,74,76,0,79,76, 77,0,76,72,74,0,72,69,
+                       71,0,74,76,79,0,77,74, 76,0,71,68,71,0,74,76,
+                       76,0,72,74,76,0,81,79, 77,0,76,72,74,0,72,69,
+                       71,0,74,76,79,0,74,71, 68,0,71,74,76,0,71,68];
+  function musicNote(midi, length, type, volume) {
+    if (!midi || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = 440 * Math.pow(2,(midi-69)/12);
+    gain.gain.setValueAtTime(0.001,now);
+    gain.gain.exponentialRampToValueAtTime(volume,now+0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001,now+length);
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now+length+0.02);
+    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+  }
+  function updateMusic(dt) {
+    if (!soundEnabled || !audioCtx || audioCtx.state !== 'running' || state.mode !== 'playing' || document.hidden) { musicClock = 0; return; }
+    musicClock -= dt;
+    if (musicClock > 0) return;
+    musicClock = 0.24;
+    const step = musicStep++ % 64, chord = musicChords[Math.floor(step/8)];
+    musicNote(musicMelody[step],0.36,'triangle',0.035);
+    musicNote(chord[[0,1,2,1][step%4]]+12,0.22,'sine',0.014);
+    if (step%4===0) musicNote(chord[0]-24,0.43,'triangle',0.035);
   }
 
   function sfxTaskDone() {
@@ -822,7 +849,7 @@
       spotEmoji: '🚰',
       spotX: 565,
       spotY: 365,
-      duration: 18
+      duration: 14
     },
     {
       id: 'power',
@@ -832,7 +859,7 @@
       spotEmoji: '⚡',
       spotX: 715,
       spotY: 365,
-      duration: 17
+      duration: 13
     },
     {
       id: 'gas',
@@ -842,7 +869,7 @@
       spotEmoji: '🔥',
       spotX: 640,
       spotY: 455,
-      duration: 18
+      duration: 14
     },
     {
       id: 'bus',
@@ -852,7 +879,7 @@
       spotEmoji: '🔧',
       spotX: 125,
       spotY: 355,
-      duration: 18
+      duration: 14
     },
     {
       id: 'focus',
@@ -862,7 +889,7 @@
       spotEmoji: '📢',
       spotX: 240,
       spotY: 225,
-      duration: 17
+      duration: 13
     },
     {
       id: 'pc',
@@ -872,7 +899,7 @@
       spotEmoji: '🛠️',
       spotX: 905,
       spotY: 545,
-      duration: 17
+      duration: 13
     },
     {
       id: 'battery',
@@ -882,7 +909,7 @@
       spotEmoji: '🔋',
       spotX: 1065,
       spotY: 545,
-      duration: 17
+      duration: 13
     },
     {
       id: 'order',
@@ -892,7 +919,7 @@
       spotEmoji: '📦',
       spotX: 975,
       spotY: 195,
-      duration: 18
+      duration: 14
     },
     {
       id: 'sick',
@@ -902,7 +929,7 @@
       spotEmoji: '💊',
       spotX: 880,
       spotY: 245,
-      duration: 18
+      duration: 14
     },
     {
       id: 'wifi',
@@ -912,7 +939,7 @@
       spotEmoji: '📡',
       spotX: 250,
       spotY: 545,
-      duration: 17
+      duration: 13
     }
   ];
 
@@ -985,7 +1012,7 @@
       remaining: def.duration,
       maxTime: def.duration,
       progress: 0,
-      requiredWork: 1.5,
+      requiredWork: 2.2,
       isEmergency: false
     };
 
@@ -1026,6 +1053,9 @@
     sfxHeavenChord();
     elEndingOverlay.style.display = 'none';
     elEndingOverlay.classList.remove('visible');
+    document.getElementById('scripture-ending').style.opacity='0';
+    document.getElementById('btn-ending-restart').style.opacity='0';
+    document.getElementById('btn-ending-restart').style.pointerEvents='none';
   }
 
   function resetGame() {
@@ -1038,8 +1068,9 @@
     state.speedLevel = 1;
     state.teamMemberHired = false;
     state.teamMembersHired = 0;
-    state.taskSpawnTimer = 6.8;
-    state.crisisSpawnTimer = 5.5;
+    state.taskSpawnTimer = 3.0;
+    musicStep = 0; musicClock = 0;
+    state.crisisSpawnTimer = 4.5;
     state.emergencyBeepTimer = 0;
     state.activeCrisis = null;
     state.gameOverReason = '';
@@ -1274,17 +1305,17 @@
 
     state.taskSpawnTimer -= dt;
     if (state.taskSpawnTimer <= 0) {
-      const maxActiveTasks = Math.min(6, 1 + Math.floor((state.day - 1) * 0.8));
+      const maxActiveTasks = Math.min(9, 2 + Math.floor((state.day - 1) * 1.15));
       if (Object.keys(activeTasks).length < maxActiveTasks) spawnTask();
-      const dayInterval = 7.0 - (state.day - 1) * 0.62;
-      state.taskSpawnTimer = Math.max(2.6, dayInterval - (state.speedLevel - 1) * 0.18);
+      const dayInterval = 5.1 - (state.day - 1) * 0.48;
+      state.taskSpawnTimer = Math.max(1.8, dayInterval - (state.speedLevel - 1) * 0.18);
     }
 
     if (!state.activeCrisis) {
       state.crisisSpawnTimer -= dt;
       if (state.crisisSpawnTimer <= 0) {
         triggerCrisis();
-        state.crisisSpawnTimer = 7.5;
+        state.crisisSpawnTimer = 5.5;
       }
     } else {
       const c = state.activeCrisis;
@@ -1301,7 +1332,7 @@
     let anyEmergency = Boolean(state.activeCrisis && state.activeCrisis.isEmergency);
     for (const sid in activeTasks) {
       activeTasks[sid].age += dt;
-      if (activeTasks[sid].age >= 6.5) {
+      if (activeTasks[sid].age >= 5.0) {
         anyEmergency = true;
       }
     }
@@ -1700,19 +1731,19 @@
     g.drawImage(characterAtlas,col*64,row*85,64,85,0,0,64,85);
     const im=g.getImageData(0,0,64,85), d=im.data;
     // Recolor only the jacket, preserving the original shading and alpha.
-    if(kind==='helper' || kind==='pastor' || kind==='editor' || kind==='camera') {
+    if(kind==='helper' || kind==='pastor' || kind==='editor' || kind==='camera' || kind==='jesus') {
       for(let y=0;y<85;y++) for(let x=0;x<64;x++) {
         let i=(y*64+x)*4, R=d[i], G=d[i+1], B=d[i+2];
         if(!d[i+3]) continue;
-        // Adult male base: jacket occupies the middle of the sprite.
-        if(y>=35 && y<=55 && R>G*1.12 && G>B*1.25 && R>65) {
+        if(y>=35 && y<=55 && (kind==='jesus' || (R>G*1.12 && G>B*1.25 && R>65))) {
           let lum=(R*.30+G*.59+B*.11)/170;
-          let tint=kind==='pastor'?[51,65,86]:kind==='helper'?[56,132,104]:kind==='editor'?[102,78,146]:[49,103,151];
+          let tint=kind==='jesus'?[244,237,216]:kind==='pastor'?[51,65,86]:kind==='helper'?[56,132,104]:kind==='editor'?[102,78,146]:[49,103,151];
           d[i]=Math.min(255,tint[0]*lum); d[i+1]=Math.min(255,tint[1]*lum); d[i+2]=Math.min(255,tint[2]*lum);
         }
       }
       g.putImageData(im,0,0);
       const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+      if(kind==='jesus') { r(26,37,5,17,'#a94e42'); r(29,37,2,17,'#d47a61'); }
       if(kind==='pastor') { // white shirt, tie, lapels
         r(29,36,6,15,'#e5e2d5');r(31,38,2,11,'#963c47');
         r(26,36,3,8,'#75839a');r(35,36,3,8,'#75839a');
@@ -2299,7 +2330,7 @@
     let anyEmergency = Boolean(state.activeCrisis && state.activeCrisis.isEmergency);
     if (!anyEmergency) {
       for (const sid in activeTasks) {
-        if (activeTasks[sid].age >= 6.5) {
+        if (activeTasks[sid].age >= 5.0) {
           anyEmergency = true;
           break;
         }
@@ -2330,40 +2361,23 @@
 
     if (state.mode === 'ending') {
       const t = state.endingTime;
-      // A quiet, wordless embrace. Keep the scene in the same pixel-art scale.
-      const ease = v => { v = Math.max(0, Math.min(1, v)); return v*v*(3-2*v); };
-      const approach = ease((t - 0.5) / 4.2);
-      const embrace = ease((t - 4.7) / 1.1);
-      const px = W/2 + 20, py = H/2 + 65;
-      const jx = px - 115 + 86 * approach, jy = py - 8 + 8 * approach;
-      const light = ctx.createRadialGradient(px-20,py-40,20,px-20,py-40,260);
-      light.addColorStop(0,'rgba(255,235,180,.30)'); light.addColorStop(1,'rgba(255,235,180,0)');
-      ctx.fillStyle=light; ctx.fillRect(0,0,W,H);
-      draw16BitCharacter({x:px,y:py,spriteCol:0,facingX:-1,walkPhase:0});
-      // Jesus: outlined 16-bit sprite, warm brown hair, beard, ivory robe and red sash.
-      ctx.save(); ctx.translate(Math.round(jx),Math.round(jy));
-      const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
-      ctx.fillStyle='rgba(42,35,25,.24)';ctx.beginPath();ctx.ellipse(0,5,15,5,0,0,Math.PI*2);ctx.fill();
-      const outline='#483127', hair='#64402b', hi='#94603b', skin='#dca878', lightSkin='#f1c597', robe='#f1e8d1', shade='#b8b6aa';
-      r(-10,-5,8,8,outline);r(3,-5,8,8,outline);r(-9,-3,7,4,'#876044');r(3,-3,7,4,'#876044');
-      r(-12,-35,24,32,outline);r(-10,-34,20,30,robe);r(-10,-8,20,4,shade);r(-8,-29,3,21,'#d4cbb7');
-      r(1,-34,6,26,'#a34d40');r(-2,-29,5,7,'#b95e49');
-      r(-13,-52,26,21,outline);r(-12,-51,24,18,hair);r(-10,-53,20,5,hi);r(-14,-45,4,15,hair);r(10,-45,4,15,hair);
-      r(-8,-47,16,14,skin);r(-6,-47,12,10,lightSkin);r(-6,-42,3,2,outline);r(3,-42,3,2,outline);
-      r(-7,-36,14,5,hair);r(-5,-32,10,3,hi);r(-2,-36,4,1,'#9b6147');
-      // Arms open as he reaches the player.
-      r(-15,-32,5,17,outline);r(-14,-31,5,14,robe);r(-14,-17,5,5,skin);
-      const reach=Math.round(embrace*17);
-      r(10,-32,6+reach,7,outline);r(10,-31,5+reach,5,robe);r(15+reach,-30,5,4,lightSkin);
-      ctx.restore();
-      if (embrace > 0) {
-        ctx.save(); ctx.globalAlpha=embrace;
-        ctx.fillStyle='#e5d9c1';ctx.fillRect(px-20,py-30,18,5);
-        ctx.fillStyle='#e5b485';ctx.fillRect(px-3,py-30,6,5);ctx.restore();
+      const fade = Math.min(1, Math.max(0, t / 3));
+      ctx.fillStyle = `rgba(12,16,28,${0.96 * fade})`;
+      ctx.fillRect(0, 0, W, H);
+      if (t >= 2.5 && elEndingOverlay.style.display !== 'flex') {
+        elEndingOverlay.style.display = 'flex';
+        elEndingOverlay.classList.add('visible');
+        requestAnimationFrame(() => {
+          document.getElementById('scripture-ending').style.opacity='1';
+        });
+      }
+      if (t >= 7) {
+        const button = document.getElementById('btn-ending-restart');
+        button.style.opacity='1'; button.style.pointerEvents='auto';
       }
     }
 
-    drawOffscreenHints();
+    if (state.mode !== 'ending') drawOffscreenHints();
 
     if (state.mode === 'title') {
       renderTitleCharacters();
@@ -2384,6 +2398,7 @@
       state.globalTime += dt;
     }
 
+    updateMusic(dt);
     render();
     requestAnimationFrame(loop);
   }
